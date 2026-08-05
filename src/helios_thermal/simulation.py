@@ -206,8 +206,7 @@ def run_simulation(config: SimulationConfig) -> SimulationResult:
     Returns:
         Time series of temperatures and irradiances over the simulated span.
     """
-    num_days = config.season.num_days if config.season.enabled else 1
-    t_span = (0.0, num_days * SECONDS_PER_DAY)
+    t_span = (0.0, config.num_days * SECONDS_PER_DAY)
 
     y0 = [config.ground.initial_temperature]
     if config.atmosphere.enabled:

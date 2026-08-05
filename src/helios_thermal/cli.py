@@ -26,10 +26,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--days",
         type=int,
         default=None,
-        help=(
-            "Override number of days simulated "
-            "(only meaningful with the season phase enabled)."
-        ),
+        help="Override number of days simulated.",
     )
     parser.add_argument(
         "--no-atmosphere",
@@ -61,7 +58,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.no_season:
         config.season.enabled = False
     if args.days is not None:
-        config.season.num_days = args.days
+        config.num_days = args.days
     if args.output_dir is not None:
         config.output_dir = args.output_dir
 

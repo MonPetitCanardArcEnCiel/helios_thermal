@@ -95,9 +95,6 @@ class SeasonConfig:
     start_day_of_year: int = 172
     """Day of year (1-365) simulation starts on."""
 
-    num_days: int = 1
-    """Number of consecutive days to simulate."""
-
 
 @dataclass
 class SimulationConfig:
@@ -108,6 +105,11 @@ class SimulationConfig:
     atmosphere: AtmosphereConfig = field(default_factory=AtmosphereConfig)
     season: SeasonConfig = field(default_factory=SeasonConfig)
 
+    num_days: int = 1
+    """Number of consecutive days to simulate. Independent of the season
+    phase: with season disabled, each day repeats the same fixed-length
+    diurnal cycle."""
+
     time_step_seconds: float = 300.0
     """Output sampling time step, seconds."""
 
@@ -115,11 +117,29 @@ class SimulationConfig:
     """Directory plots are written to."""
 
 
+def load_ground_config(path: str | Path) -> GroundConfig:
+    """Load a ground configuration from a standalone YAML file.
+
+    Args:
+        path: Path to the YAML ground config file.
+
+    Returns:
+        Populated ground configuration.
+    """
+    with Path(path).open(encoding="utf-8") as ground_config_file:
+        raw = yaml.safe_load(ground_config_file) or {}
+    return GroundConfig(**raw)
+
+
 def load_config(path: str | Path) -> SimulationConfig:
     """Load a simulation configuration from a YAML file.
 
     Missing sections or fields fall back to the dataclass defaults, so a
     config file only needs to specify the parameters it wants to override.
+    Ground parameters are loaded from a separate file referenced by the
+    `ground_config` key (a path resolved relative to this file's directory),
+    so ground presets (soil, grass, asphalt, sea ice, ...) can be swapped
+    without touching the rest of the config.
 
     Args:
         path: Path to the YAML config file.
@@ -127,15 +147,19 @@ def load_config(path: str | Path) -> SimulationConfig:
     Returns:
         Populated simulation configuration.
     """
-    with Path(path).open(encoding="utf-8") as config_file:
+    config_path = Path(path)
+    with config_path.open(encoding="utf-8") as config_file:
         raw = yaml.safe_load(config_file) or {}
+
+    ground_config_path = config_path.parent / raw.get("ground_config", "ground/soil.yaml")
 
     simulation_section = raw.get("simulation", {})
     return SimulationConfig(
         solar=SolarConfig(**raw.get("solar", {})),
-        ground=GroundConfig(**raw.get("ground", {})),
+        ground=load_ground_config(ground_config_path),
         atmosphere=AtmosphereConfig(**raw.get("atmosphere", {})),
         season=SeasonConfig(**raw.get("season", {})),
+        num_days=simulation_section.get("num_days", 1),
         time_step_seconds=simulation_section.get("time_step_seconds", 300.0),
         output_dir=simulation_section.get("output_dir", "output"),
     )
