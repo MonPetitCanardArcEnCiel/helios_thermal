@@ -12,8 +12,7 @@ from helios_thermal.atmosphere import compute_atmosphere_cooling_flux
 from helios_thermal.atmosphere import compute_atmosphere_temperature_rate
 from helios_thermal.atmosphere import compute_convective_flux
 from helios_thermal.atmosphere import compute_ground_level_irradiance
-from helios_thermal.atmosphere import compute_reflection_coefficient
-from helios_thermal.atmosphere import compute_shortwave_absorption_coefficient
+from helios_thermal.atmosphere import compute_shortwave_partition_coefficients
 from helios_thermal.config import SimulationConfig
 from helios_thermal.ground import compute_ground_emitted_longwave
 from helios_thermal.ground import compute_ground_temperature_rate
@@ -118,9 +117,8 @@ def compute_irradiances(t_seconds: float, config: SimulationConfig) -> tuple[flo
         return toa_irradiance, toa_irradiance
 
     atmo = config.atmosphere
-    reflection = compute_reflection_coefficient(theta, atmo.reflection_coefficient, atmo.min_sin_elevation)
-    absorption = compute_shortwave_absorption_coefficient(
-        theta, atmo.shortwave_absorption_coefficient, atmo.min_sin_elevation
+    reflection, absorption = compute_shortwave_partition_coefficients(
+        theta, atmo.reflection_coefficient, atmo.shortwave_absorption_coefficient, atmo.min_sin_elevation
     )
     surface_irradiance = compute_ground_level_irradiance(toa_irradiance, reflection, absorption)
     return toa_irradiance, surface_irradiance
@@ -154,9 +152,8 @@ def build_rhs(config: SimulationConfig):
             return np.array([d_ground])
 
         t_atmo = y[1]
-        reflection = compute_reflection_coefficient(theta, atmo.reflection_coefficient, atmo.min_sin_elevation)
-        absorption = compute_shortwave_absorption_coefficient(
-            theta, atmo.shortwave_absorption_coefficient, atmo.min_sin_elevation
+        reflection, absorption = compute_shortwave_partition_coefficients(
+            theta, atmo.reflection_coefficient, atmo.shortwave_absorption_coefficient, atmo.min_sin_elevation
         )
         surface_irradiance = compute_ground_level_irradiance(toa_irradiance, reflection, absorption)
 

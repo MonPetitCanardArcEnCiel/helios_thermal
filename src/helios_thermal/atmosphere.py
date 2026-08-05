@@ -25,42 +25,36 @@ def compute_airmass_factor(
     return 1.0 / sin_elevation
 
 
-def compute_reflection_coefficient(
+def compute_shortwave_partition_coefficients(
     theta: np.ndarray | float,
     base_reflection: float,
+    base_absorption: float,
     min_sin_elevation: float = 0.05,
-) -> np.ndarray | float:
-    """Compute the angle-dependent atmospheric shortwave reflection fraction.
+) -> tuple[np.ndarray | float, np.ndarray | float]:
+    """Compute the angle-dependent atmospheric reflection/absorption fractions.
+
+    Both fractions grow with air mass (shallower sun angle), and are scaled
+    down together, preserving their ratio, whenever their sum would exceed 1
+    — otherwise the ground-level irradiance
+    (`toa_irradiance * (1 - reflection - absorption)`) could go negative,
+    which is not physical.
 
     Args:
         theta: Sun angle in radians.
         base_reflection: Reflection fraction at zenith (sun straight up).
-        min_sin_elevation: Lower clamp used in the air-mass factor.
-
-    Returns:
-        Reflection fraction, clipped to [0, 1].
-    """
-    airmass = compute_airmass_factor(theta, min_sin_elevation)
-    return np.clip(base_reflection * airmass, 0.0, 1.0)
-
-
-def compute_shortwave_absorption_coefficient(
-    theta: np.ndarray | float,
-    base_absorption: float,
-    min_sin_elevation: float = 0.05,
-) -> np.ndarray | float:
-    """Compute the angle-dependent atmospheric shortwave absorption fraction.
-
-    Args:
-        theta: Sun angle in radians.
         base_absorption: Absorption fraction at zenith (sun straight up).
         min_sin_elevation: Lower clamp used in the air-mass factor.
 
     Returns:
-        Absorption fraction, clipped to [0, 1].
+        Tuple of `(reflection_coefficient, absorption_coefficient)`, each in
+        [0, 1] and summing to at most 1.
     """
     airmass = compute_airmass_factor(theta, min_sin_elevation)
-    return np.clip(base_absorption * airmass, 0.0, 1.0)
+    reflection = np.clip(base_reflection * airmass, 0.0, None)
+    absorption = np.clip(base_absorption * airmass, 0.0, None)
+    total = reflection + absorption
+    scale = np.where(total > 1.0, 1.0 / total, 1.0)
+    return reflection * scale, absorption * scale
 
 
 def compute_ground_level_irradiance(
