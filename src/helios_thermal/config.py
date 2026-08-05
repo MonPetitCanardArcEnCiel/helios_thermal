@@ -35,6 +35,11 @@ class GroundConfig:
     initial_temperature: float = 288.0
     """Initial ground temperature, K."""
 
+    name: str | None = None
+    """Display name of the ground type, used in plot titles. Defaults to
+    the ground config file's stem (e.g. `sea_ice.yaml` -> "Sea Ice") when
+    not set explicitly."""
+
 
 @dataclass
 class AtmosphereConfig:
@@ -126,8 +131,10 @@ def load_ground_config(path: str | Path) -> GroundConfig:
     Returns:
         Populated ground configuration.
     """
-    with Path(path).open(encoding="utf-8") as ground_config_file:
+    ground_path = Path(path)
+    with ground_path.open(encoding="utf-8") as ground_config_file:
         raw = yaml.safe_load(ground_config_file) or {}
+    raw.setdefault("name", ground_path.stem.replace("_", " ").title())
     return GroundConfig(**raw)
 
 

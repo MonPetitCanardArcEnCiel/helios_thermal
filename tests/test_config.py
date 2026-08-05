@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from helios_thermal.config import load_config
+from helios_thermal.config import load_ground_config
 
 
 def test_load_config_reads_ground_params_from_referenced_file(tmp_path: Path) -> None:
@@ -49,3 +50,21 @@ def test_load_config_reads_num_days_from_simulation_section(tmp_path: Path) -> N
     config = load_config(main_file)
 
     assert config.num_days == 5
+
+
+def test_load_ground_config_defaults_name_to_file_stem(tmp_path: Path) -> None:
+    ground_file = tmp_path / "sea_ice.yaml"
+    ground_file.write_text("albedo: 0.6\n")
+
+    ground = load_ground_config(ground_file)
+
+    assert ground.name == "Sea Ice"
+
+
+def test_load_ground_config_uses_explicit_name_when_set(tmp_path: Path) -> None:
+    ground_file = tmp_path / "sea_ice.yaml"
+    ground_file.write_text("albedo: 0.6\nname: Custom Ice\n")
+
+    ground = load_ground_config(ground_file)
+
+    assert ground.name == "Custom Ice"

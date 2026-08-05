@@ -63,7 +63,7 @@ def main(argv: list[str] | None = None) -> None:
         config.output_dir = args.output_dir
 
     result = run_simulation(config)
-    figure_path = plot_results(result, config.output_dir, config.atmosphere.enabled)
+    figure_path = plot_results(result, config.output_dir, config.atmosphere.enabled, config.ground.name)
     print(f"Simulation complete. Plot saved to {figure_path}")
 
 

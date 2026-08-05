@@ -7,7 +7,9 @@ import matplotlib.pyplot as plt
 from helios_thermal.simulation import SimulationResult
 
 
-def plot_results(result: SimulationResult, output_dir: str, atmosphere_enabled: bool) -> Path:
+def plot_results(
+    result: SimulationResult, output_dir: str, atmosphere_enabled: bool, ground_name: str
+) -> Path:
     """Plot irradiance and temperature time series and save them to disk.
 
     Args:
@@ -15,6 +17,8 @@ def plot_results(result: SimulationResult, output_dir: str, atmosphere_enabled: 
         output_dir: Directory the figure is saved into (created if missing).
         atmosphere_enabled: Whether to overlay atmosphere-phase series
             (surface irradiance post-atmosphere, atmosphere temperature).
+        ground_name: Display name of the ground type, shown in the figure
+            title.
 
     Returns:
         Path to the saved figure.
@@ -23,6 +27,7 @@ def plot_results(result: SimulationResult, output_dir: str, atmosphere_enabled: 
     output_path.mkdir(parents=True, exist_ok=True)
 
     fig, axes = plt.subplots(2, 1, figsize=(10, 8), sharex=True)
+    fig.suptitle(f"Ground type: {ground_name}")
 
     axes[0].plot(result.time_hours, result.toa_irradiance, label="Top-of-atmosphere irradiance")
     if atmosphere_enabled:
