@@ -1,0 +1,35 @@
+# Default configuration for helios_thermal.
+# Any field omitted here falls back to the dataclass default in config.py.
+
+solar:
+  peak_irradiance: 1000.0    # W/m^2, clear-sky peak surface irradiance
+  toa_irradiance: 1361.0     # W/m^2, top-of-atmosphere solar constant
+
+ground:
+  albedo: 0.3                # typical soil/mixed terrain
+  emissivity: 0.95
+  heat_capacity: 360000.0    # J/m^2/K (~0.3 m soil active layer)
+  initial_temperature: 288.0 # K
+
+atmosphere:
+  enabled: false             # phase 2 toggle
+  reflection_coefficient: 0.06
+  shortwave_absorption_coefficient: 0.10
+  longwave_absorption_coefficient: 0.8
+  emissivity: 0.8
+  heat_capacity: 600000.0    # J/m^2/K (~500 m boundary-layer depth)
+  convection_coefficient: 5.0   # W/m^2/K, light wind
+  cooling_coefficient: 8.0      # W/m^2/K
+  deep_atmosphere_temperature: 250.0  # K
+  initial_temperature: 280.0 # K
+  min_sin_elevation: 0.05
+
+season:
+  enabled: false             # phase 3 toggle
+  latitude_deg: 45.0
+  start_day_of_year: 172     # ~summer solstice
+  num_days: 365
+
+simulation:
+  time_step_seconds: 300.0   # 5 minute output sampling
+  output_dir: output
