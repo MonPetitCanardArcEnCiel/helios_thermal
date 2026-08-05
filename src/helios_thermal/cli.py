@@ -16,21 +16,34 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     Returns:
         Parsed arguments.
     """
-    parser = argparse.ArgumentParser(description="Ground/atmosphere day-night thermal simulation.")
-    parser.add_argument("--config", default="configs/default.yaml", help="Path to YAML config file.")
+    parser = argparse.ArgumentParser(
+        description="Ground/atmosphere day-night thermal simulation."
+    )
+    parser.add_argument(
+        "--config", default="configs/default.yaml", help="Path to YAML config file."
+    )
     parser.add_argument(
         "--days",
         type=int,
         default=None,
-        help="Override number of days simulated (only meaningful with the season phase enabled).",
+        help=(
+            "Override number of days simulated "
+            "(only meaningful with the season phase enabled)."
+        ),
     )
     parser.add_argument(
-        "--no-atmosphere", action="store_true", help="Force-disable the atmosphere phase (phase 2)."
+        "--no-atmosphere",
+        action="store_true",
+        help="Force-disable the atmosphere phase (phase 2).",
     )
     parser.add_argument(
-        "--no-season", action="store_true", help="Force-disable the seasonal cycle phase (phase 3)."
+        "--no-season",
+        action="store_true",
+        help="Force-disable the seasonal cycle phase (phase 3).",
     )
-    parser.add_argument("--output-dir", default=None, help="Override the plot output directory.")
+    parser.add_argument(
+        "--output-dir", default=None, help="Override the plot output directory."
+    )
     return parser.parse_args(argv)
 
 
