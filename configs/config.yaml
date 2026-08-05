@@ -8,7 +8,7 @@ solar:
 # Ground parameters live in their own file, so presets (soil, grass,
 # asphalt, sea_ice, ...) can be swapped by changing this one line.
 # See configs/ground/ for available presets.
-ground_config: ground/soil.yaml
+ground_config: ground/grass.yaml
 
 atmosphere:
   enabled: true             # phase 2 toggle
