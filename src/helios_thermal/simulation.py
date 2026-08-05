@@ -30,7 +30,10 @@ DEFAULT_DAY_LENGTH_HOURS = 12.0
 
 @dataclass
 class SimulationResult:
-    """Time series produced by [run_simulation][helios_thermal.simulation.run_simulation]."""
+    """An object containing the results of a thermal simulation.
+
+    Time series produced by [run_simulation][helios_thermal.simulation.run_simulation].
+    """
 
     time_hours: np.ndarray
     """Elapsed simulation time, hours since start."""

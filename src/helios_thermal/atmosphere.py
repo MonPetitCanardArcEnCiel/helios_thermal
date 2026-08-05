@@ -111,7 +111,9 @@ def compute_atmosphere_absorbed_longwave(
 
 
 def compute_convective_flux(
-    temperature_ground: float, temperature_atmosphere: float, convection_coefficient: float
+    temperature_ground: float,
+    temperature_atmosphere: float,
+    convection_coefficient: float,
 ) -> float:
     """Compute the convective/conductive flux from the ground to the atmosphere.
 
@@ -163,7 +165,12 @@ def compute_atmosphere_back_radiation(
     Returns:
         Back-radiation flux received by the ground, W/m^2.
     """
-    return longwave_absorption_coefficient * emissivity * STEFAN_BOLTZMANN * temperature_atmosphere**4
+    return (
+        longwave_absorption_coefficient
+        * emissivity
+        * STEFAN_BOLTZMANN
+        * temperature_atmosphere**4
+    )
 
 
 def compute_atmosphere_temperature_rate(
