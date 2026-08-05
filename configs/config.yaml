@@ -5,11 +5,10 @@ solar:
   peak_irradiance: 1000.0    # W/m^2, clear-sky peak surface irradiance
   toa_irradiance: 1361.0     # W/m^2, top-of-atmosphere solar constant
 
-ground:
-  albedo: 0.3                # typical soil/mixed terrain
-  emissivity: 0.95
-  heat_capacity: 360000.0    # J/m^2/K (~0.3 m soil active layer)
-  initial_temperature: 288.0 # K
+# Ground parameters live in their own file, so presets (soil, grass,
+# asphalt, sea_ice, ...) can be swapped by changing this one line.
+# See configs/ground/ for available presets.
+ground_config: ground/soil.yaml
 
 atmosphere:
   enabled: false             # phase 2 toggle
@@ -28,8 +27,8 @@ season:
   enabled: false             # phase 3 toggle
   latitude_deg: 45.0
   start_day_of_year: 172     # ~summer solstice
-  num_days: 365
 
 simulation:
+  num_days: 10
   time_step_seconds: 300.0   # 5 minute output sampling
   output_dir: output
