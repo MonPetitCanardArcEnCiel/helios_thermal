@@ -5,21 +5,23 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.integrate import solve_ivp
 
-from helios_thermal.atmosphere import compute_atmosphere_absorbed_longwave
-from helios_thermal.atmosphere import compute_atmosphere_absorbed_shortwave
-from helios_thermal.atmosphere import compute_atmosphere_back_radiation
-from helios_thermal.atmosphere import compute_atmosphere_cooling_flux
-from helios_thermal.atmosphere import compute_atmosphere_temperature_rate
-from helios_thermal.atmosphere import compute_convective_flux
-from helios_thermal.atmosphere import compute_ground_level_irradiance
-from helios_thermal.atmosphere import compute_shortwave_partition_coefficients
+from helios_thermal.atmosphere import (
+    compute_atmosphere_absorbed_longwave,
+    compute_atmosphere_absorbed_shortwave,
+    compute_atmosphere_back_radiation,
+    compute_atmosphere_cooling_flux,
+    compute_atmosphere_temperature_rate,
+    compute_convective_flux,
+    compute_ground_level_irradiance,
+    compute_shortwave_partition_coefficients,
+)
 from helios_thermal.config import SimulationConfig
-from helios_thermal.ground import compute_ground_emitted_longwave
-from helios_thermal.ground import compute_ground_temperature_rate
-from helios_thermal.season import compute_day_length_hours
-from helios_thermal.season import compute_max_elevation_factor
-from helios_thermal.solar import compute_solar_elevation_factor
-from helios_thermal.solar import compute_sun_angle
+from helios_thermal.ground import (
+    compute_ground_emitted_longwave,
+    compute_ground_temperature_rate,
+)
+from helios_thermal.season import compute_day_length_hours, compute_max_elevation_factor
+from helios_thermal.solar import compute_solar_elevation_factor, compute_sun_angle
 
 SECONDS_PER_DAY = 86400.0
 SECONDS_PER_HOUR = 3600.0
@@ -90,8 +92,12 @@ def compute_local_solar_geometry(
     hour = compute_hour_of_day(t_seconds)
     if config.season.enabled:
         day_of_year = compute_day_of_year(t_seconds, config)
-        day_length_hours = compute_day_length_hours(config.season.latitude_deg, day_of_year)
-        elevation_scale = compute_max_elevation_factor(config.season.latitude_deg, day_of_year)
+        day_length_hours = compute_day_length_hours(
+            config.season.latitude_deg, day_of_year
+        )
+        elevation_scale = compute_max_elevation_factor(
+            config.season.latitude_deg, day_of_year
+        )
     else:
         day_length_hours = DEFAULT_DAY_LENGTH_HOURS
         elevation_scale = 1.0
@@ -99,7 +105,9 @@ def compute_local_solar_geometry(
     return theta, elevation_scale
 
 
-def compute_irradiances(t_seconds: float, config: SimulationConfig) -> tuple[float, float]:
+def compute_irradiances(
+    t_seconds: float, config: SimulationConfig
+) -> tuple[float, float]:
     """Compute TOA and ground-level irradiance at an absolute time.
 
     Args:
@@ -118,9 +126,14 @@ def compute_irradiances(t_seconds: float, config: SimulationConfig) -> tuple[flo
 
     atmo = config.atmosphere
     reflection, absorption = compute_shortwave_partition_coefficients(
-        theta, atmo.reflection_coefficient, atmo.shortwave_absorption_coefficient, atmo.min_sin_elevation
+        theta,
+        atmo.reflection_coefficient,
+        atmo.shortwave_absorption_coefficient,
+        atmo.min_sin_elevation,
     )
-    surface_irradiance = compute_ground_level_irradiance(toa_irradiance, reflection, absorption)
+    surface_irradiance = compute_ground_level_irradiance(
+        toa_irradiance, reflection, absorption
+    )
     return toa_irradiance, surface_irradiance
 
 
@@ -147,24 +160,41 @@ def build_rhs(config: SimulationConfig):
         if not atmo.enabled:
             surface_irradiance = toa_irradiance
             d_ground = compute_ground_temperature_rate(
-                t_ground, surface_irradiance, ground.albedo, ground.emissivity, ground.heat_capacity
+                t_ground,
+                surface_irradiance,
+                ground.albedo,
+                ground.emissivity,
+                ground.heat_capacity,
             )
             return np.array([d_ground])
 
         t_atmo = y[1]
         reflection, absorption = compute_shortwave_partition_coefficients(
-            theta, atmo.reflection_coefficient, atmo.shortwave_absorption_coefficient, atmo.min_sin_elevation
+            theta,
+            atmo.reflection_coefficient,
+            atmo.shortwave_absorption_coefficient,
+            atmo.min_sin_elevation,
         )
-        surface_irradiance = compute_ground_level_irradiance(toa_irradiance, reflection, absorption)
+        surface_irradiance = compute_ground_level_irradiance(
+            toa_irradiance, reflection, absorption
+        )
 
         ground_reflected_shortwave = ground.albedo * surface_irradiance
-        ground_emitted_longwave = compute_ground_emitted_longwave(t_ground, ground.emissivity)
-
-        absorbed_shortwave_atmo = compute_atmosphere_absorbed_shortwave(toa_irradiance, absorption)
-        absorbed_longwave_atmo = compute_atmosphere_absorbed_longwave(
-            ground_reflected_shortwave, ground_emitted_longwave, atmo.longwave_absorption_coefficient
+        ground_emitted_longwave = compute_ground_emitted_longwave(
+            t_ground, ground.emissivity
         )
-        convective_flux = compute_convective_flux(t_ground, t_atmo, atmo.convection_coefficient)
+
+        absorbed_shortwave_atmo = compute_atmosphere_absorbed_shortwave(
+            toa_irradiance, absorption
+        )
+        absorbed_longwave_atmo = compute_atmosphere_absorbed_longwave(
+            ground_reflected_shortwave,
+            ground_emitted_longwave,
+            atmo.longwave_absorption_coefficient,
+        )
+        convective_flux = compute_convective_flux(
+            t_ground, t_atmo, atmo.convection_coefficient
+        )
         cooling_flux = compute_atmosphere_cooling_flux(
             t_atmo, atmo.deep_atmosphere_temperature, atmo.cooling_coefficient
         )
@@ -210,7 +240,9 @@ def run_simulation(config: SimulationConfig) -> SimulationResult:
         y0.append(config.atmosphere.initial_temperature)
 
     rhs = build_rhs(config)
-    t_eval = np.arange(t_span[0], t_span[1] + config.time_step_seconds, config.time_step_seconds)
+    t_eval = np.arange(
+        t_span[0], t_span[1] + config.time_step_seconds, config.time_step_seconds
+    )
     t_eval = t_eval[t_eval <= t_span[1]]
 
     solution = solve_ivp(
@@ -220,7 +252,9 @@ def run_simulation(config: SimulationConfig) -> SimulationResult:
     toa_irradiance = np.empty_like(solution.t)
     surface_irradiance = np.empty_like(solution.t)
     for index, t in enumerate(solution.t):
-        toa_irradiance[index], surface_irradiance[index] = compute_irradiances(t, config)
+        toa_irradiance[index], surface_irradiance[index] = compute_irradiances(
+            t, config
+        )
 
     return SimulationResult(
         time_hours=solution.t / SECONDS_PER_HOUR,
