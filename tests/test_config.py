@@ -68,3 +68,47 @@ def test_load_ground_config_uses_explicit_name_when_set(tmp_path: Path) -> None:
     ground = load_ground_config(ground_file)
 
     assert ground.name == "Custom Ice"
+
+
+def test_load_config_reads_plot_section(tmp_path: Path) -> None:
+    ground_dir = tmp_path / "ground"
+    ground_dir.mkdir()
+    (ground_dir / "soil.yaml").write_text("albedo: 0.3\n")
+
+    main_file = tmp_path / "main.yaml"
+    main_file.write_text(
+        "plot:\n"
+        "  show: true\n"
+        "  save: false\n"
+        "  base_name: custom_run\n"
+        "  extension: svg\n"
+        "  output_dir: results\n"
+        "  suffix: dry\n"
+    )
+
+    config = load_config(main_file)
+
+    assert config.plot.show is True
+    assert config.plot.save is False
+    assert config.plot.base_name == "custom_run"
+    assert config.plot.extension == "svg"
+    assert config.plot.output_dir == "results"
+    assert config.plot.suffix == "dry"
+
+
+def test_load_config_defaults_plot_section_when_absent(tmp_path: Path) -> None:
+    ground_dir = tmp_path / "ground"
+    ground_dir.mkdir()
+    (ground_dir / "soil.yaml").write_text("albedo: 0.3\n")
+
+    main_file = tmp_path / "main.yaml"
+    main_file.write_text("solar:\n  peak_irradiance: 900.0\n")
+
+    config = load_config(main_file)
+
+    assert config.plot.show is False
+    assert config.plot.save is True
+    assert config.plot.base_name == "simulation_results"
+    assert config.plot.extension == "png"
+    assert config.plot.output_dir == "output"
+    assert config.plot.suffix is None

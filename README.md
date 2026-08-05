@@ -35,7 +35,7 @@ uv run python -m helios_thermal.cli --config configs/default.yaml
 ```
 
 This writes a plot (irradiance + temperature vs. hour of day) to
-`output/simulation_results.png`.
+`output/simulation_results_Soil.png` (see [Plot output](#plot-output) below).
 
 ### Enable the atmosphere phase
 
@@ -97,6 +97,27 @@ ground_config: ground/asphalt.yaml
 
 Add your own by dropping a new YAML file in `configs/ground/` with the same
 four fields and pointing `ground_config` at it.
+
+### Plot output
+
+The `plot` section controls whether the figure is shown, saved, and its file
+name/location:
+
+```yaml
+plot:
+  show: false                # display the figure interactively
+  save: true                 # save the figure to disk
+  base_name: simulation_results
+  extension: png
+  output_dir: output
+  suffix: null                # optional, e.g. "dry_run"
+```
+
+The saved file is named `{base_name}_{ground_name}.{extension}`, or
+`{base_name}_{ground_name}_{suffix}.{extension}` when `suffix` is set — e.g.
+`simulation_results_Soil.png`, or `run_Asphalt_dry.svg` with
+`base_name: run`, `extension: svg`, `suffix: dry` and the asphalt ground
+preset.
 
 ### CLI flags
 

@@ -41,6 +41,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--output-dir", default=None, help="Override the plot output directory."
     )
+    parser.add_argument(
+        "--show",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Override config.plot.show (--show / --no-show).",
+    )
+    parser.add_argument(
+        "--save",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Override config.plot.save (--save / --no-save).",
+    )
     return parser.parse_args(argv)
 
 
@@ -60,11 +72,20 @@ def main(argv: list[str] | None = None) -> None:
     if args.days is not None:
         config.num_days = args.days
     if args.output_dir is not None:
-        config.output_dir = args.output_dir
+        config.plot.output_dir = args.output_dir
+    if args.show is not None:
+        config.plot.show = args.show
+    if args.save is not None:
+        config.plot.save = args.save
 
     result = run_simulation(config)
-    figure_path = plot_results(result, config.output_dir, config.atmosphere.enabled, config.ground.name)
-    print(f"Simulation complete. Plot saved to {figure_path}")
+    figure_path = plot_results(
+        result, config.atmosphere.enabled, config.ground.name, config.plot
+    )
+    if figure_path is not None:
+        print(f"Simulation complete. Plot saved to {figure_path}")
+    else:
+        print("Simulation complete. No plot saved.")
 
 
 if __name__ == "__main__":

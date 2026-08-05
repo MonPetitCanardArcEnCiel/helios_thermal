@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
-from dataclasses import field
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -102,6 +101,30 @@ class SeasonConfig:
 
 
 @dataclass
+class PlotConfig:
+    """Parameters controlling how the result plot is displayed and saved."""
+
+    show: bool = False
+    """Whether to display the figure interactively."""
+
+    save: bool = True
+    """Whether to save the figure to disk."""
+
+    base_name: str = "simulation_results"
+    """Base name for the saved figure file."""
+
+    extension: str = "png"
+    """File extension (without leading dot) for the saved figure."""
+
+    output_dir: str = "output"
+    """Directory the figure is saved into."""
+
+    suffix: str | None = None
+    """Optional suffix appended to the figure file name, after the ground
+    name."""
+
+
+@dataclass
 class SimulationConfig:
     """Top-level simulation configuration bundling all phases."""
 
@@ -109,6 +132,7 @@ class SimulationConfig:
     ground: GroundConfig = field(default_factory=GroundConfig)
     atmosphere: AtmosphereConfig = field(default_factory=AtmosphereConfig)
     season: SeasonConfig = field(default_factory=SeasonConfig)
+    plot: PlotConfig = field(default_factory=PlotConfig)
 
     num_days: int = 1
     """Number of consecutive days to simulate. Independent of the season
@@ -117,9 +141,6 @@ class SimulationConfig:
 
     time_step_seconds: float = 300.0
     """Output sampling time step, seconds."""
-
-    output_dir: str = "output"
-    """Directory plots are written to."""
 
 
 def load_ground_config(path: str | Path) -> GroundConfig:
@@ -158,7 +179,9 @@ def load_config(path: str | Path) -> SimulationConfig:
     with config_path.open(encoding="utf-8") as config_file:
         raw = yaml.safe_load(config_file) or {}
 
-    ground_config_path = config_path.parent / raw.get("ground_config", "ground/soil.yaml")
+    ground_config_path = config_path.parent / raw.get(
+        "ground_config", "ground/soil.yaml"
+    )
 
     simulation_section = raw.get("simulation", {})
     return SimulationConfig(
@@ -166,7 +189,7 @@ def load_config(path: str | Path) -> SimulationConfig:
         ground=load_ground_config(ground_config_path),
         atmosphere=AtmosphereConfig(**raw.get("atmosphere", {})),
         season=SeasonConfig(**raw.get("season", {})),
+        plot=PlotConfig(**raw.get("plot", {})),
         num_days=simulation_section.get("num_days", 1),
         time_step_seconds=simulation_section.get("time_step_seconds", 300.0),
-        output_dir=simulation_section.get("output_dir", "output"),
     )

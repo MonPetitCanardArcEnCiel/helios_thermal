@@ -31,4 +31,11 @@ season:
 simulation:
   num_days: 1                # number of days simulated, independent of season toggle
   time_step_seconds: 300.0   # 5 minute output sampling
+
+plot:
+  show: false                # display the figure interactively
+  save: true                 # save the figure to disk
+  base_name: simulation_results
+  extension: png
   output_dir: output
+  suffix: null                # optional, appended after the ground name
