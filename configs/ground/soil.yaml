@@ -1,0 +1,5 @@
+# Bare/dry soil (mixed terrain default).
+albedo: 0.3                 # typical dry bare soil
+emissivity: 0.95
+heat_capacity: 360000.0     # J/m^2/K (~0.3 m depth, density 1500 kg/m^3, cp 800 J/kg/K)
+initial_temperature: 288.0  # K

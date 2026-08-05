@@ -1,0 +1,5 @@
+# Bare sea ice (polar setting).
+albedo: 0.6                  # bare/melting sea ice (fresh snow-covered ice would be higher, ~0.8-0.9)
+emissivity: 0.97             # ice is a near-perfect blackbody in the infrared
+heat_capacity: 390000.0      # J/m^2/K (~0.2 m active layer, density 917 kg/m^3, cp 2100 J/kg/K)
+initial_temperature: 250.0   # K, cold polar starting point

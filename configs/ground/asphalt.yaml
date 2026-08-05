@@ -1,0 +1,5 @@
+# Dark paved asphalt surface (e.g. road, parking lot).
+albedo: 0.09                 # dark surface, very low reflectivity
+emissivity: 0.95
+heat_capacity: 190000.0      # J/m^2/K (~0.1 m active layer, density 2100 kg/m^3, cp 920 J/kg/K)
+initial_temperature: 293.0   # K, thin dense layer responds fast to heating

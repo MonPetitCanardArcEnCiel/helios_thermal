@@ -1,0 +1,5 @@
+# Grass/vegetated, moist soil.
+albedo: 0.25                # green vegetation reflects a bit less than bare dry soil
+emissivity: 0.95
+heat_capacity: 380000.0     # J/m^2/K (~0.2 m depth, moist soil+turf, density 1600 kg/m^3, cp 1200 J/kg/K)
+initial_temperature: 288.0  # K
